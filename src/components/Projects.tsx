@@ -49,6 +49,13 @@ const mockProjects: Project[] = [
         Title: "ArbitraBet",
         Description: "Sistema de Arbitragem Esportiva, o sistema possui integrações para gestão de competições, árbitros e partidas, com foco em eficiência e transparência nos campeonatos regionais.",
         Link: "https://github.com/Angelobelelli/Arbitragem"
+    },
+    {
+        id: 4,
+        Img: "./mecaninca.jpg",
+        Title: "Dashboard Oficina Mecânica",
+        Description: "Este projeto é um Sistema de Gestão para Mecânicas e Oficinas**, desenvolvido para facilitar o controle de Clientes, Veículos e Ordens de Serviço.",
+        Link: "https://mechanics-system.vercel.app/landing"
     }
     // Adicione os outros projetos aqui...
 ];
