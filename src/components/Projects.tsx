@@ -1,294 +1,381 @@
-'use client';
-import React, { useState, useEffect } from "react";
+"use client";
+import React, {useState, useEffect} from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { Code, Award, Boxes } from "lucide-react";
+import {Code, Award, Boxes} from "lucide-react";
 
 import CardProject from "./CardProject";
 import TechStackIcon from "./TechStackIcon";
 import Certificate from "./Certificate";
-import ProjectModal from "./ProjectModal";
+import ProjectModal, {type Project} from "./ProjectModal";
 
 // Tipagens
-interface Project {
-    id: number;
-    Img: string;
-    Title: string;
-    Description: string;
-    Link: string;
-}
 
 interface Certificate {
-    id: number;
-    Img: string;
+	id: number;
+	Img: string;
 }
 
 interface TechStack {
-    icon: string;
-    language: string;
+	icon: string;
+	language: string;
 }
 
 const mockProjects: Project[] = [
-    {
-        id: 1,
-        Img: "./print1.png",
-        Title: "Projeto Integrador de Desenvolvimento Web",
-        Description: "Plataforma de serviços técnicos onde atuei como Líder Back-end no desenvolvimento de uma plataforma web voltada para educação, saúde e assistência social no estado do Amapá.",
-        Link: "https://plataforma-ap.netlify.app"
-    },
-    {
-        id: 2,
-        Img: "./auxtech.png",
-        Title: "AuxTeck",
-        Description: "Plataforma de intermediação de serviços técnicos, conectando clientes e prestadores com segurança, praticidade e eficiência.",
-        Link: "https://aux-tech.vercel.app"
-    },
-    {
-        id: 3,
-        Img: "./ArbitraBet.png",
-        Title: "ArbitraBet",
-        Description: "Sistema de Arbitragem Esportiva, o sistema possui integrações para gestão de competições, árbitros e partidas, com foco em eficiência e transparência nos campeonatos regionais.",
-        Link: "https://github.com/Angelobelelli/Arbitragem"
-    },
-    {
-        id: 4,
-        Img: "./mecaninca.jpg",
-        Title: "Dashboard Oficina Mecânica",
-        Description: "Este projeto é um Sistema de Gestão para Mecânicas e Oficinas**, desenvolvido para facilitar o controle de Clientes, Veículos e Ordens de Serviço.",
-        Link: "https://mechanics-system.vercel.app/landing"
-    }
-    // Adicione os outros projetos aqui...
+	{
+		id: 5,
+		Img: "./projetos/portal-home.png",
+		Title: "Portal Empresarial",
+		Description:
+			"Portal corporativo desenvolvido no meu trabalho, centralizando módulos de frota, estoque, precificação, RH, financeiro e chamados de TI. Monorepo com Next.js, NestJS (Clean Architecture), Prisma e integração com banco Oracle.",
+		Images: ["./projetos/portal-home.png","./projetos/portal-frota.png","./projetos/portal-chamados.png","./projetos/portal-projetos.png","./projetos/portal-ferramentas.png","./projetos/portal-financiamento.png","./projetos/portal-1.png"],
+		Technologies: ["Next.js","NestJS","TypeScript","Prisma","Oracle","Tailwind CSS","TanStack Query"],
+		Features: ["Gestão de frota: veículos, abastecimentos, multas, manutenções e condutores","Estoque, inventário, precificação e importação de notas fiscais","Módulos de RH: colaboradores, banco de horas, EPI e organograma","Chamados de TI, notificações e controle de acesso por perfil","Backend em Clean Architecture com um módulo NestJS por domínio"],
+	},
+	{
+		id: 6,
+		Img: "./projetos/clinum-financeiro.png",
+		Title: "Clinum",
+		Description:
+			"SaaS multi-tenant para gestão de clínicas, estéticas e studios de beleza: agenda, pacientes, financeiro, estoque, Pix, integração com Google Calendar e portal público de autoagendamento. Next.js, NestJS, Prisma, PostgreSQL e Redis em monorepo Turborepo.",
+		Link: "https://clinum.io/",
+		Images: ["./projetos/clinum-financeiro.png","./projetos/clinum-agenda.png","./projetos/clinum-clientes.png","./projetos/clinum-estoque.png","./projetos/clinum-relatorios.png","./projetos/clinum-servicos.png","./projetos/clinum-configuracoes.png","./projetos/clinum-1.png","./projetos/clinum-3.png","./projetos/clinum-mobile.png"],
+		Technologies: ["Next.js","NestJS","TypeScript","Prisma","PostgreSQL","Redis","Turborepo","Tailwind CSS"],
+		Features: ["Agenda por profissional sincronizada com o Google Agenda","Autoagendamento online pelo link da clínica, 24h por dia","Cobrança via Pix e confirmação de consultas pelo WhatsApp","Controle de estoque, financeiro e relatórios","Multi-tenant com subdomínio por clínica e planos de assinatura"],
+	},
+	{
+		id: 7,
+		Img: "./projetos/barberpro-dashboard.png",
+		Title: "BarberPro",
+		Description:
+			"SaaS multi-tenant para barbearias: cadastro de barbeiros, registro de atendimentos pelo celular, comissões, despesas, estoque e fechamento de caixa diário. React + TypeScript no front e Node.js com DDD, Prisma e PostgreSQL no back.",
+		Link: "https://barberpro-rho-ten.vercel.app/dashboard",
+		Images: ["./projetos/barberpro-dashboard.png","./projetos/barberpro-servicos.png","./projetos/barberpro-caixa.png","./projetos/barberpro-relatorios.png","./projetos/barberpro-produtos.png","./projetos/barberpro-mobile-novo.png","./projetos/barberpro-1.png"],
+		Technologies: ["React","TypeScript","Vite","Tailwind CSS","Zustand","Node.js","Prisma","PostgreSQL","JWT"],
+		Features: ["Cadastro de barbeiros e serviços por barbearia","Registro rápido de atendimentos pelo celular","Cálculo de comissões, despesas e estoque de produtos","Fechamento de caixa diário","Dados isolados por barbearia (multi-tenant) com backend em DDD"],
+	},
+	{
+		id: 8,
+		Img: "./projetos/controle-financeiro-mes.png",
+		Title: "Controle Financeiro",
+		Description:
+			"Aplicação de controle financeiro pessoal com visão mensal, cartões, conciliação de lançamentos e análises com gráficos. React 19, TanStack Query e Recharts no front; Fastify, Prisma e PostgreSQL no back.",
+		Link: "https://controle-financeiro-cyan-rho.vercel.app/",
+		Images: ["./projetos/controle-financeiro-mes.png","./projetos/controle-financeiro-analise.png","./projetos/controle-financeiro-consulta.png","./projetos/controle-financeiro-configurar.png","./projetos/controle-financeiro-app-mobile.png","./projetos/controle-financeiro-1.png"],
+		Technologies: ["React 19","TypeScript","Vite","TanStack Query","Recharts","Tailwind CSS","Fastify","Prisma","PostgreSQL"],
+		Features: ["Lançamento de receitas e despesas por mês","Conciliação com o extrato bancário","Controle de cartões de crédito","Análises e gráficos da evolução dos meses fechados"],
+	},
+	{
+		id: 1,
+		Img: "./print1.png",
+		Title: "Projeto Integrador de Desenvolvimento Web",
+		Description:
+			"Plataforma de serviços técnicos onde atuei como Líder Back-end no desenvolvimento de uma plataforma web voltada para educação, saúde e assistência social no estado do Amapá.",
+		Link: "https://plataforma-ap.netlify.app",
+	},
+	{
+		id: 2,
+		Img: "./auxtech.png",
+		Title: "AuxTeck",
+		Description:
+			"Plataforma de intermediação de serviços técnicos, conectando clientes e prestadores com segurança, praticidade e eficiência.",
+		Link: "https://aux-tech.vercel.app",
+	},
+	{
+		id: 3,
+		Img: "./ArbitraBet.png",
+		Title: "ArbitraBet",
+		Description:
+			"Sistema de Arbitragem Esportiva, o sistema possui integrações para gestão de competições, árbitros e partidas, com foco em eficiência e transparência nos campeonatos regionais.",
+		Link: "https://github.com/Angelobelelli/Arbitragem",
+	},
+	{
+		id: 4,
+		Img: "./mecaninca.jpg",
+		Title: "Dashboard Oficina Mecânica",
+		Description:
+			"Este projeto é um Sistema de Gestão para Mecânicas e Oficinas**, desenvolvido para facilitar o controle de Clientes, Veículos e Ordens de Serviço.",
+		Link: "https://mechanics-system.vercel.app/landing",
+	},
+	// Adicione os outros projetos aqui...
 ];
 
 const mockCertificates: Certificate[] = [
-   // { id: 1, Img: "./InovationCertificado.png" },
-    { id: 2, Img: "./certificadoDevEmDobro.jpg" },
-    { id: 3, Img: "./google.png" },
+	// { id: 1, Img: "./InovationCertificado.png" },
+	{id: 4, Img: "./diploma-tecnico-senai.jpeg"}, // Curso Técnico de Desenvolvimento de Sistemas Web (SENAI)
+	{id: 2, Img: "./certificadoDevEmDobro.jpg"},
+	{id: 3, Img: "./google.png"},
 ];
 
 const techStacks: TechStack[] = [
-    { icon: "./html.svg", language: "HTML" },
-    { icon: "./css.svg", language: "CSS" },
-    { icon: "./javascript.svg", language: "JavaScript" },
-    { icon: "./typescript.svg", language: "TypeScript" },
-    { icon: "./reactjs.svg", language: "React" },
-    { icon: "./vite.svg", language: "Vite" },
-    { icon: "./next.svg", language: "Next.js" },
-    { icon: "./nodejs.svg", language: "Node.js" },
-    { icon: "./tailwind.svg", language: "Tailwind CSS" },
+	{icon: "./html.svg", language: "HTML"},
+	{icon: "./css.svg", language: "CSS"},
+	{icon: "./javascript.svg", language: "JavaScript"},
+	{icon: "./typescript.svg", language: "TypeScript"},
+	{icon: "./reactjs.svg", language: "React"},
+	{icon: "./vite.svg", language: "Vite"},
+	{icon: "./next.svg", language: "Next.js"},
+	{icon: "./nodejs.svg", language: "Node.js"},
+	{icon: "./tailwind.svg", language: "Tailwind CSS"},
 ];
 
 const ToggleButton = ({
-                          onClick,
-                          isShowingMore
-                      }: {
-    onClick: () => void;
-    isShowingMore: boolean;
+	onClick,
+	isShowingMore,
+}: {
+	onClick: () => void;
+	isShowingMore: boolean;
 }) => (
-    <button
-        onClick={onClick}
-        className="px-3 py-1.5 text-slate-300 hover:text-white text-sm font-medium transition-all duration-300 ease-in-out flex items-center gap-2 bg-white/5 hover:bg-white/10 rounded-md border border-white/10 hover:border-white/20 backdrop-blur-sm group relative overflow-hidden"
-    >
-        <span className="relative z-10 flex items-center gap-2">
-            {isShowingMore ? "Ver Menos" : "Ver Mais"}
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className={`transition-transform duration-300 ${
-                    isShowingMore ? "group-hover:-translate-y-0.5" : "group-hover:translate-y-0.5"
-                }`}
-            >
-                <polyline points={isShowingMore ? "18 15 12 9 6 15" : "6 9 12 15 18 9"}></polyline>
-            </svg>
-        </span>
-        <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-500/50 transition-all duration-300 group-hover:w-full"></span>
-    </button>
+	<button
+		onClick={onClick}
+		className="px-3 py-1.5 text-slate-300 hover:text-white text-sm font-medium transition-all duration-300 ease-in-out flex items-center gap-2 bg-white/5 hover:bg-white/10 rounded-md border border-white/10 hover:border-white/20 backdrop-blur-sm group relative overflow-hidden"
+	>
+		<span className="relative z-10 flex items-center gap-2">
+			{isShowingMore ? "Ver Menos" : "Ver Mais"}
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="16"
+				height="16"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className={`transition-transform duration-300 ${
+					isShowingMore
+						? "group-hover:-translate-y-0.5"
+						: "group-hover:translate-y-0.5"
+				}`}
+			>
+				<polyline
+					points={isShowingMore ? "18 15 12 9 6 15" : "6 9 12 15 18 9"}
+				></polyline>
+			</svg>
+		</span>
+		<span className="absolute bottom-0 left-0 w-0 h-0.5 bg-purple-500/50 transition-all duration-300 group-hover:w-full"></span>
+	</button>
 );
 
 const TabPanel = ({
-                      children,
-                      value,
-                      index
-                  }: {
-    children: React.ReactNode;
-    value: number;
-    index: number;
+	children,
+	value,
+	index,
+}: {
+	children: React.ReactNode;
+	value: number;
+	index: number;
 }) => (
-    <div role="tabpanel" hidden={value !== index}>
-        {value === index && <div className="p-1 sm:p-3">{children}</div>}
-    </div>
+	<div role="tabpanel" hidden={value !== index}>
+		{value === index && <div className="p-1 sm:p-3">{children}</div>}
+	</div>
 );
 
 const Portfolio = () => {
-    const [value, setValue] = useState(0);
-    const [projects, setProjects] = useState<Project[]>([]);
-    const [certificates, setCertificates] = useState<Certificate[]>([]);
-    const [showAllProjects, setShowAllProjects] = useState(false);
-    const [showAllCertificates, setShowAllCertificates] = useState(false);
-    const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
-    const initialItems = isMobile ? 4 : 6;
+	const [value, setValue] = useState(0);
+	const [projects, setProjects] = useState<Project[]>([]);
+	const [certificates, setCertificates] = useState<Certificate[]>([]);
+	const [showAllProjects, setShowAllProjects] = useState(false);
+	const [showAllCertificates, setShowAllCertificates] = useState(false);
+	const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+	const [isModalOpen, setIsModalOpen] = useState(false);
+	const [isMobile, setIsMobile] = useState(false);
+	const initialItems = isMobile ? 4 : 6;
 
-    useEffect(() => {
-        AOS.init({ once: false });
-        const handleResize = () => setIsMobile(window.innerWidth < 768);
-        handleResize();
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-    }, []);
+	useEffect(() => {
+		AOS.init({once: false});
+		const handleResize = () => setIsMobile(window.innerWidth < 768);
+		handleResize();
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
-    useEffect(() => {
-        setProjects(mockProjects);
-        setCertificates(mockCertificates);
-    }, []);
+	useEffect(() => {
+		setProjects(mockProjects);
+		setCertificates(mockCertificates);
+	}, []);
 
-    const handleChange = (newValue: number) => setValue(newValue);
+	const handleChange = (newValue: number) => setValue(newValue);
 
-    const toggleShowMore = (type: 'projects' | 'certificates') => {
-        if (type === 'projects') setShowAllProjects(prev => !prev);
-        else setShowAllCertificates(prev => !prev);
-    };
+	const toggleShowMore = (type: "projects" | "certificates") => {
+		if (type === "projects") setShowAllProjects((prev) => !prev);
+		else setShowAllCertificates((prev) => !prev);
+	};
 
-    const displayedProjects = showAllProjects ? projects : projects.slice(0, initialItems);
-    const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
+	const displayedProjects = showAllProjects
+		? projects
+		: projects.slice(0, initialItems);
+	const displayedCertificates = showAllCertificates
+		? certificates
+		: certificates.slice(0, initialItems);
 
-    const openModal = (project: Project) => {
-        setSelectedProject(project);
-        setIsModalOpen(true);
-    };
+	const openModal = (project: Project) => {
+		setSelectedProject(project);
+		setIsModalOpen(true);
+	};
 
-    const closeModal = () => {
-        setSelectedProject(null);
-        setIsModalOpen(false);
-    };
+	const closeModal = () => {
+		setSelectedProject(null);
+		setIsModalOpen(false);
+	};
 
-    return (
-        <div className="md:px-[10%] px-[5%] w-full z-1000 sm:mt-0 mt-[3rem] bg-[#030014] overflow-hidden" id="portfolio">
-            <div className="text-center pb-10" data-aos="fade-up" data-aos-duration="1000">
-                <h2 className="inline-block text-3xl md:text-5xl font-bold text-center mx-auto text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
-                    Mostruário de Portfólio
-                </h2>
-                <p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2">
-                    Explore minha jornada através de projetos, certificações e experiência técnica. Cada seção representa um marco na minha trajetória de aprendizado contínuo.
-                </p>
-            </div>
+	return (
+		<div
+			className="md:px-[10%] px-[5%] w-full z-1000 sm:mt-0 mt-[3rem] bg-[#030014] overflow-hidden"
+			id="portfolio"
+		>
+			<div
+				className="text-center pb-10"
+				data-aos="fade-up"
+				data-aos-duration="1000"
+			>
+				<h2 className="inline-block text-3xl md:text-5xl font-bold text-center mx-auto text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
+					Mostruário de Portfólio
+				</h2>
+				<p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2">
+					Explore minha jornada através de projetos, certificações e experiência
+					técnica. Cada seção representa um marco na minha trajetória de
+					aprendizado contínuo.
+				</p>
+			</div>
 
-            <div className="w-full">
-                {/* Abas */}
-                <div className="relative bg-transparent rounded-2xl border border-white/10 mb-6 overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-blue-500/10 to-pink-500/10 backdrop-blur-sm border"></div>
-                    <div className="relative flex">
-                        {['Projetos', 'Certificações', 'Tecnologias'].map((label, index) => (
-                            <button
-                                key={index}
-                                onClick={() => handleChange(index)}
-                                className={`flex-1 py-5 px-0 text-center transition-all duration-300 rounded-2xl m-2 cursor-pointer ${
-                                    value === index
-                                        ? 'text-white bg-gradient-to-br from-purple-500/20 to-blue-500/20 shadow-lg'
-                                        : 'text-slate-400 hover:text-white hover:bg-white/5'
-                                }`}
-                            >
-                                <div className="flex flex-col items-center">
-                                    {index === 0 && <Code className="mb-2 w-5 h-5" />}
-                                    {index === 1 && <Award className="mb-2 w-5 h-5" />}
-                                    {index === 2 && <Boxes className="mb-2 w-5 h-5" />}
-                                    <span className="text-sm font-medium">{label}</span>
-                                </div>
-                            </button>
-                        ))}
-                    </div>
-                </div>
+			<div className="w-full">
+				{/* Abas */}
+				<div className="relative bg-transparent rounded-2xl border border-white/10 mb-6 overflow-hidden">
+					<div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-blue-500/10 to-pink-500/10 backdrop-blur-sm border"></div>
+					<div className="relative flex">
+						{["Projetos", "Certificações", "Tecnologias"].map(
+							(label, index) => (
+								<button
+									key={index}
+									onClick={() => handleChange(index)}
+									className={`flex-1 py-5 px-0 text-center transition-all duration-300 rounded-2xl m-2 cursor-pointer ${
+										value === index
+											? "text-white bg-gradient-to-br from-purple-500/20 to-blue-500/20 shadow-lg"
+											: "text-slate-400 hover:text-white hover:bg-white/5"
+									}`}
+								>
+									<div className="flex flex-col items-center">
+										{index === 0 && <Code className="mb-2 w-5 h-5" />}
+										{index === 1 && <Award className="mb-2 w-5 h-5" />}
+										{index === 2 && <Boxes className="mb-2 w-5 h-5" />}
+										<span className="text-sm font-medium">{label}</span>
+									</div>
+								</button>
+							),
+						)}
+					</div>
+				</div>
 
-                {/* Conteúdo das abas */}
-                <TabPanel value={value} index={0}>
-                    <div className="container z-100 mx-auto flex justify-center items-center overflow-hidden ">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-5">
-                            {displayedProjects.map((project, index) => (
-                                <div
-                                    key={project.id}
-                                    data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
-                                >
-                                    <CardProject
-                                        Img={project.Img}
-                                        Title={project.Title}
-                                        Description={project.Description}
-                                        Link={project.Link}
-                                        onClick={() => openModal(project)}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    {projects.length > initialItems && (
-                        <div className="mt-6 w-full flex justify-start cursor-pointer">
-                            <ToggleButton
-                                onClick={() => toggleShowMore('projects')}
-                                isShowingMore={showAllProjects}
-                            />
-                        </div>
-                    )}
-                </TabPanel>
+				{/* Conteúdo das abas */}
+				<TabPanel value={value} index={0}>
+					<div className="container z-100 mx-auto flex justify-center items-center overflow-hidden ">
+						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-5">
+							{displayedProjects.map((project, index) => (
+								<div
+									key={project.id}
+									data-aos={
+										index % 3 === 0
+											? "fade-up-right"
+											: index % 3 === 1
+												? "fade-up"
+												: "fade-up-left"
+									}
+									data-aos-duration={
+										index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"
+									}
+								>
+									<CardProject
+										Img={project.Img}
+										Title={project.Title}
+										Description={project.Description}
+										Link={project.Link}
+										onClick={() => openModal(project)}
+									/>
+								</div>
+							))}
+						</div>
+					</div>
+					{projects.length > initialItems && (
+						<div className="mt-6 w-full flex justify-start cursor-pointer">
+							<ToggleButton
+								onClick={() => toggleShowMore("projects")}
+								isShowingMore={showAllProjects}
+							/>
+						</div>
+					)}
+				</TabPanel>
 
-                <TabPanel value={value} index={1}>
-                    <div className="container mx-auto flex justify-center items-center overflow-hidden ">
-                        <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4">
-                            {displayedCertificates.map((certificate, index) => (
-                                <div
-                                    key={certificate.id}
-                                    data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
-                                >
-                                    <Certificate ImgSertif={certificate.Img} />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    {certificates.length > initialItems && (
-                        <div className="mt-6 w-full flex justify-start">
-                            <ToggleButton
-                                onClick={() => toggleShowMore('certificates')}
-                                isShowingMore={showAllCertificates}
-                            />
-                        </div>
-                    )}
-                </TabPanel>
+				<TabPanel value={value} index={1}>
+					<div className="container mx-auto flex justify-center items-center overflow-hidden ">
+						<div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4">
+							{displayedCertificates.map((certificate, index) => (
+								<div
+									key={certificate.id}
+									data-aos={
+										index % 3 === 0
+											? "fade-up-right"
+											: index % 3 === 1
+												? "fade-up"
+												: "fade-up-left"
+									}
+									data-aos-duration={
+										index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"
+									}
+								>
+									<Certificate ImgSertif={certificate.Img} />
+								</div>
+							))}
+						</div>
+					</div>
+					{certificates.length > initialItems && (
+						<div className="mt-6 w-full flex justify-start">
+							<ToggleButton
+								onClick={() => toggleShowMore("certificates")}
+								isShowingMore={showAllCertificates}
+							/>
+						</div>
+					)}
+				</TabPanel>
 
-                <TabPanel value={value} index={2}>
-                    <div className="container mx-auto flex justify-center items-center overflow-hidden pb-[5%]">
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-8 gap-5">
-                            {techStacks.map((stack, index) => (
-                                <div
-                                    key={index}
-                                    data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
-                                >
-                                    <TechStackIcon TechStackIcon={stack.icon} Language={stack.language} />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </TabPanel>
+				<TabPanel value={value} index={2}>
+					<div className="container mx-auto flex justify-center items-center overflow-hidden pb-[5%]">
+						<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-8 gap-5">
+							{techStacks.map((stack, index) => (
+								<div
+									key={index}
+									data-aos={
+										index % 3 === 0
+											? "fade-up-right"
+											: index % 3 === 1
+												? "fade-up"
+												: "fade-up-left"
+									}
+									data-aos-duration={
+										index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"
+									}
+								>
+									<TechStackIcon
+										TechStackIcon={stack.icon}
+										Language={stack.language}
+									/>
+								</div>
+							))}
+						</div>
+					</div>
+				</TabPanel>
 
-                {/* Modal do projeto */}
-                {selectedProject && (
-                    <ProjectModal
-                        project={selectedProject}
-                        isOpen={isModalOpen}
-                        onClose={closeModal}
-                    />
-                )}
-            </div>
-        </div>
-    );
+				{/* Modal do projeto */}
+				{selectedProject && (
+					<ProjectModal
+						project={selectedProject}
+						isOpen={isModalOpen}
+						onClose={closeModal}
+					/>
+				)}
+			</div>
+		</div>
+	);
 };
 
 export default Portfolio;
